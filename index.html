@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Home Dashboard</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+    min-height: 100vh;
+    padding: 40px 20px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, transparent 70%);
+    animation: rotate 30s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes rotate {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 42px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 50px;
+    text-shadow: 0 0 30px rgba(102, 126, 234, 0.3);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+    margin-bottom: 30px;
+  }
+
+  .card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 40px rgba(102, 126, 234, 0.4);
+    border-color: rgba(102, 126, 234, 0.3);
+  }
+
+  .card:hover::before {
+    opacity: 1;
+  }
+
+  .card h2 {
+    color: #fff;
+    font-size: 22px;
+    margin-bottom: 20px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(102, 126, 234, 0.2);
+    border-radius: 12px;
+    font-size: 20px;
+  }
+
+  button {
+    width: 100%;
+    padding: 16px;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  button::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+  }
+
+  button:active::before {
+    width: 300px;
+    height: 300px;
+  }
+
+  .on {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+  }
+
+  .on:hover {
+    transform: scale(1.02);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+  }
+
+  .off {
+    background: rgba(255, 255, 255, 0.1);
+    color: #aaa;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .off:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+
+  .sensor-display {
+    background: rgba(0, 0, 0, 0.3);
+    padding: 20px;
+    border-radius: 12px;
+    text-align: center;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .sensor-value {
+    font-size: 32px;
+    font-weight: 700;
+    color: #667eea;
+    margin-bottom: 8px;
+    text-shadow: 0 0 10px rgba(102, 126, 234, 0.5);
+  }
+
+  .sensor-label {
+    font-size: 14px;
+    color: #aaa;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .status-indicator {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 8px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  .status-normal {
+    background: #4ade80;
+    box-shadow: 0 0 10px #4ade80;
+  }
+
+  .status-alert {
+    background: #ef4444;
+    box-shadow: 0 0 10px #ef4444;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .sensor-text {
+    color: #fff;
+    font-size: 18px;
+    margin: 10px 0;
+  }
+
+  .gas-value {
+    color: #94a3b8;
+    font-size: 16px;
+    margin-top: 8px;
+  }
+
+  @media (max-width: 768px) {
+    h1 {
+      font-size: 32px;
+      margin-bottom: 30px;
+    }
+
+    .grid {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      padding: 25px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🏠 Smart Home Dashboard</h1>
+
+  <div class="grid">
+    <div class="card">
+      <h2><span class="icon">💡</span>Bulb</h2>
+      <button id="bulbBtn" class="off">OFF</button>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">🌀</span>Fan</h2>
+      <button id="fanBtn" class="off">OFF</button>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">💧</span>Pump</h2>
+      <button id="pumpBtn" class="off">OFF</button>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">👁️</span>Motion Sensor</h2>
+      <div class="sensor-display">
+        <div id="motionStatus" class="sensor-text">
+          <span class="status-indicator status-normal"></span>No Motion
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">☁️</span>Gas Sensor</h2>
+      <div class="sensor-display">
+        <div id="gasStatus" class="sensor-text">
+          <span class="status-indicator status-normal"></span>Normal
+        </div>
+        <div id="gasValue" class="gas-value">Gas Value: 0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon">🚪</span>Door Servo</h2>
+      <div class="sensor-display">
+        <div class="sensor-value" id="servoStatus">Closed</div>
+        <div class="sensor-label">Status</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+<script>
+// ===== MQTT CONFIG =====
+const host = 'wss://44aecd7bbf784fe1ae4764419239188e.s1.eu.hivemq.cloud:8884/mqtt';
+const options = {
+  clientId: 'webClient_' + Math.random().toString(16).substr(2, 8),
+  username: 'Smart_Home',
+  password: 'Smarthome@1dotcom',
+  keepalive: 60,
+  clean: true,
+  reconnectPeriod: 2000,
+  connectTimeout: 10000,
+};
+
+// Connect to MQTT broker
+const client = mqtt.connect(host, options);
+
+client.on('connect', () => {
+  console.log('Connected to MQTT broker');
+  // Subscribe to all relevant topics
+  client.subscribe('home/#'); // wildcard for all home topics
+});
+
+client.on('message', (topic, message) => {
+  const msg = message.toString();
+  console.log('Received:', topic, msg);
+
+  // -------- Relay buttons --------
+  if(topic === 'home/bulb' || topic === 'home/bulb/state'){
+    updateButton('bulbBtn', msg);
+  } else if(topic === 'home/fan' || topic === 'home/fan/state'){
+    updateButton('fanBtn', msg);
+  } else if(topic === 'home/pump' || topic === 'home/pump/state'){
+    updateButton('pumpBtn', msg);
+
+  // -------- Sensors --------
+  } else if(topic === 'home/motion'){
+    document.getElementById('motionStatus').textContent = msg === 'DETECTED' ? 'Motion Detected' : 'No Motion';
+  } else if(topic === 'home/gas/status'){
+    document.getElementById('gasStatus').textContent = msg === 'DETECTED' ? 'Gas Detected!' : 'Normal';
+  } else if(topic === 'home/gas/value'){
+    document.getElementById('gasValue').textContent = 'Gas Value: ' + msg;
+  } else if(topic === 'home/servo'){
+    document.getElementById('servoStatus').textContent = msg === 'OPEN' ? 'Open' : 'Closed';
+  }
+});
+
+// ===== UI HELPERS =====
+function updateButton(id, state){
+  const btn = document.getElementById(id);
+  btn.textContent = state;
+  if(state === 'ON'){ btn.classList.add('on'); btn.classList.remove('off'); }
+  else { btn.classList.add('off'); btn.classList.remove('on'); }
+}
+
+// ===== BUTTON CONTROL =====
+document.getElementById('bulbBtn').addEventListener('click', () => {
+  const state = document.getElementById('bulbBtn').textContent === 'ON' ? 'OFF' : 'ON';
+  client.publish('home/bulb', state);
+});
+
+document.getElementById('fanBtn').addEventListener('click', () => {
+  const state = document.getElementById('fanBtn').textContent === 'ON' ? 'OFF' : 'ON';
+  client.publish('home/fan', state);
+});
+
+document.getElementById('pumpBtn').addEventListener('click', () => {
+  const state = document.getElementById('pumpBtn').textContent === 'ON' ? 'OFF' : 'ON';
+  client.publish('home/pump', state);
+});
+</script>
+</body>
+</html>
